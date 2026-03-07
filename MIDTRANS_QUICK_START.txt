@@ -1,0 +1,58 @@
+# 🚀 QUICK SETUP MIDTRANS
+
+Berikut adalah quick setup untuk menggunakan Midtrans payment gateway di aplikasi Tryout CPNS:
+
+## ⚡ 5 Menit Setup
+
+### 1. Daftar Akun Midtrans (2 menit)
+- Kunjungi: https://midtrans.com/
+- Klik Sign Up
+- Isi form dan verifikasi email
+
+### 2. Ambil API Keys (1 menit)
+- Login ke Dashboard Midtrans
+- Settings → Account Settings
+- Copy Server Key dan Client Key (Mode Sandbox)
+
+### 3. Update `.env` (1 menit)
+```env
+MIDTRANS_SERVER_KEY=your-key-here
+MIDTRANS_CLIENT_KEY=your-key-here
+MIDTRANS_MERCHANT_ID=your-merchant-id
+MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_IS_SANITIZED=true
+```
+
+### 4. Clear Cache (1 menit)
+```bash
+php artisan config:clear && php artisan cache:clear
+```
+
+## ✅ Testing Ready!
+
+```bash
+php artisan serve
+```
+
+Buka: http://localhost:8000
+
+## 🧪 Test Card
+
+```
+Nomor: 4811111111111114
+Bulan: 12
+Tahun: 25
+CVV: 123
+```
+
+## 📚 Full Documentation
+
+Baca [MIDTRANS_SETUP.md](MIDTRANS_SETUP.md) untuk:
+- Setup lengkap
+- Troubleshooting
+- Production migration
+- Webhook configuration
+
+---
+
+**Happy payment processing! 💳**
