@@ -65,6 +65,10 @@
           class="block rounded bg-green-50 p-3 text-green-700 hover:bg-green-100">👥 Kelola User</a>
         <a href="{{ route('admin.payments.index') }}"
           class="block rounded bg-green-50 p-3 text-green-700 hover:bg-green-100">💳 Kelola Pembayaran</a>
+        <a href="{{ route('admin.user-packages.index') }}"
+          class="block rounded bg-green-50 p-3 text-green-700 hover:bg-green-100">🧾 Kelola Paket User</a>
+        <a href="{{ route('admin.tryout-history.index') }}"
+          class="block rounded bg-green-50 p-3 text-green-700 hover:bg-green-100">🏆 History Ranking Tryout</a>
       </div>
     </div>
   </div>

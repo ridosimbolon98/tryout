@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\AnswerController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\UserPackageController;
+use App\Http\Controllers\Admin\TryoutHistoryController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -83,4 +85,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('payments', PaymentController::class)->only(['index', 'show']);
     Route::post('payments/{payment}/approve', [PaymentController::class, 'approve'])->name('payments.approve');
     Route::post('payments/{payment}/reject', [PaymentController::class, 'reject'])->name('payments.reject');
+    Route::get('user-packages', [UserPackageController::class, 'index'])->name('user-packages.index');
+    Route::patch('user-packages/{userPackage}', [UserPackageController::class, 'update'])->name('user-packages.update');
+    Route::get('tryout-history', [TryoutHistoryController::class, 'index'])->name('tryout-history.index');
 });

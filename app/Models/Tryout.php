@@ -17,12 +17,18 @@ class Tryout extends Model
         'correct_answers',
         'wrong_answers',
         'unanswered',
+        'twk_score',
+        'tiu_score',
+        'tkp_score',
         'score',
     ];
 
     protected $casts = [
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
+        'twk_score' => 'integer',
+        'tiu_score' => 'integer',
+        'tkp_score' => 'integer',
         'score' => 'decimal:2',
     ];
 

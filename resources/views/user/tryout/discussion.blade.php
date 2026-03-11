@@ -48,7 +48,12 @@
                   @endif
                   @if ($answer->is_correct)
                     <span class="mt-2 inline-block rounded bg-green-100 px-2 py-1 text-xs font-semibold text-green-800">
-                      ✓ JAWABAN BENAR
+                      ✓ JAWABAN PALING TEPAT
+                    </span>
+                  @endif
+                  @if ($answer->score_value > 0)
+                    <span class="mt-2 inline-block rounded bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
+                      Poin: {{ $answer->score_value }}
                     </span>
                   @endif
                 </div>

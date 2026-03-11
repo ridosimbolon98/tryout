@@ -29,13 +29,23 @@ class AnswerController
             'answer_text' => 'required|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_correct' => 'nullable|boolean',
+            'score_value' => 'nullable|integer|min:0|max:5',
         ]);
+
+        $question = Question::with('category')->findOrFail($validated['question_id']);
+        $isTkp = str_contains(strtoupper($question->category?->name ?? ''), 'TKP');
 
         if ($request->hasFile('image')) {
             $validated['image_path'] = $request->file('image')->store('answers', 'public');
         }
 
-        $validated['is_correct'] = $request->boolean('is_correct');
+        if ($isTkp) {
+            $validated['score_value'] = (int) $request->input('score_value', 1);
+            $validated['is_correct'] = $validated['score_value'] === 5;
+        } else {
+            $validated['is_correct'] = $request->boolean('is_correct');
+            $validated['score_value'] = $validated['is_correct'] ? 5 : 0;
+        }
 
         Answer::create($validated);
 
@@ -57,7 +67,11 @@ class AnswerController
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'remove_image' => 'nullable|boolean',
             'is_correct' => 'nullable|boolean',
+            'score_value' => 'nullable|integer|min:0|max:5',
         ]);
+
+        $question = Question::with('category')->findOrFail($validated['question_id']);
+        $isTkp = str_contains(strtoupper($question->category?->name ?? ''), 'TKP');
 
         if ($request->boolean('remove_image') && $answer->image_path) {
             Storage::disk('public')->delete($answer->image_path);
@@ -71,7 +85,13 @@ class AnswerController
             $validated['image_path'] = $request->file('image')->store('answers', 'public');
         }
 
-        $validated['is_correct'] = $request->boolean('is_correct');
+        if ($isTkp) {
+            $validated['score_value'] = (int) $request->input('score_value', $answer->score_value ?: 1);
+            $validated['is_correct'] = $validated['score_value'] === 5;
+        } else {
+            $validated['is_correct'] = $request->boolean('is_correct');
+            $validated['score_value'] = $validated['is_correct'] ? 5 : 0;
+        }
 
         $answer->update($validated);
 

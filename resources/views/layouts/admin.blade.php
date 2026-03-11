@@ -45,6 +45,10 @@
             User</a>
           <a href="{{ route('admin.payments.index') }}"
             class="ml-4 block rounded px-4 py-2 text-sm hover:bg-gray-100">💳 Pembayaran</a>
+          <a href="{{ route('admin.user-packages.index') }}"
+            class="ml-4 block rounded px-4 py-2 text-sm hover:bg-gray-100">🧾 Paket User</a>
+          <a href="{{ route('admin.tryout-history.index') }}"
+            class="ml-4 block rounded px-4 py-2 text-sm hover:bg-gray-100">🏆 History Ranking</a>
         </nav>
       </div>
     </aside>

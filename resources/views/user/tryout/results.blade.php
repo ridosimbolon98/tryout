@@ -20,10 +20,16 @@
                 d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" class="text-green-500"></path>
             </svg>
           </div>
-          <div class="mb-2 text-6xl font-bold text-blue-600">{{ number_format($tryout->score, 1) }}</div>
-          <p class="mb-4 text-2xl text-gray-600">Nilai Anda</p>
+          <div class="mb-2 text-6xl font-bold text-blue-600">{{ number_format($tryout->score, 0) }}</div>
+          <p class="mb-4 text-2xl text-gray-600">Total Poin</p>
 
-          @if ($tryout->score >= 70)
+          @if ($rank)
+            <div class="mb-4 inline-block rounded-full bg-blue-100 px-6 py-2 font-semibold text-blue-800">
+              Peringkat Anda: #{{ $rank }} dari {{ $participantsCount }}
+            </div>
+          @endif
+
+          @if ($tryout->score >= 350)
             <div class="inline-block rounded-full bg-green-100 px-6 py-2 font-semibold text-green-800">
               ✓ LULUS
             </div>
@@ -49,6 +55,21 @@
           </div>
         </div>
 
+        <div class="mb-8 grid grid-cols-3 gap-4 border-t pt-8 text-center">
+          <div>
+            <div class="text-2xl font-bold text-blue-600">{{ $tryout->twk_score }}</div>
+            <p class="text-gray-600">Poin TWK</p>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-blue-600">{{ $tryout->tiu_score }}</div>
+            <p class="text-gray-600">Poin TIU</p>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-blue-600">{{ $tryout->tkp_score }}</div>
+            <p class="text-gray-600">Poin TKP</p>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-4 border-t pt-8">
           <div>
             <p class="text-sm text-gray-600">Waktu Mulai</p>
@@ -60,6 +81,34 @@
           </div>
         </div>
       </div>
+
+      @if ($topRankings->isNotEmpty())
+        <div class="mb-8 rounded-lg bg-white p-8 shadow-lg">
+          <h2 class="mb-6 text-2xl font-bold text-gray-900">Top Ranking Paket Ini</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="border-b border-gray-200">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-gray-900">Rank</th>
+                  <th class="px-3 py-2 text-left font-semibold text-gray-900">User</th>
+                  <th class="px-3 py-2 text-left font-semibold text-gray-900">Skor</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach ($topRankings as $index => $ranking)
+                  <tr class="border-b border-gray-100">
+                    <td class="px-3 py-2 font-semibold">#{{ $index + 1 }}</td>
+                    <td class="px-3 py-2">
+                      {{ $ranking->user_id === auth()->id() ? 'Anda' : $ranking->user->name }}
+                    </td>
+                    <td class="px-3 py-2 font-semibold text-blue-700">{{ number_format($ranking->score, 0) }}</td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      @endif
 
       <!-- Review Soal -->
       <div class="mb-8 rounded-lg bg-white p-8 shadow-lg">

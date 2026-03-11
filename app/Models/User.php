@@ -92,6 +92,10 @@ class User extends Authenticatable
 
     public function hasPackage($packageId): bool
     {
-        return $this->packages()->where('package_id', $packageId)->exists();
+        return $this->userPackages()
+            ->where('package_id', $packageId)
+            ->where('is_active', true)
+            ->where('expires_at', '>=', now())
+            ->exists();
     }
 }

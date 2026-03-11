@@ -30,6 +30,7 @@ class PackageController extends Controller
         $packages = $user->userPackages()
             ->with('package')
             ->where('is_active', true)
+            ->where('expires_at', '>=', now())
             ->paginate(12);
 
         return view('user.packages.my-packages', compact('packages'));

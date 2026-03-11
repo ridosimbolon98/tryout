@@ -67,10 +67,16 @@ class TryoutController extends Controller
         // Check if selected answer is correct
         $isCorrect = null;
         if ($validated['selected_option']) {
-            $correctAnswer = $question->answers()
+            $selectedAnswer = $question->answers()
                 ->where('option', $validated['selected_option'])
                 ->first();
-            $isCorrect = $correctAnswer && $correctAnswer->is_correct;
+
+            $sectionType = $this->resolveSectionType($question->category?->name);
+            if ($sectionType === 'TKP') {
+                $isCorrect = (int) ($selectedAnswer?->score_value ?? 0) === 5;
+            } else {
+                $isCorrect = $selectedAnswer && $selectedAnswer->is_correct;
+            }
         }
 
         UserAnswer::updateOrCreate(
@@ -102,14 +108,68 @@ class TryoutController extends Controller
 
     private function finishTryout(Tryout $tryout)
     {
-        $userAnswers = $tryout->userAnswers()->get();
-        $correctCount = $userAnswers->where('is_correct', true)->count();
-        $wrongCount = $userAnswers->where('is_correct', false)->count();
-        $totalQuestions = $tryout->package->questions()->count();
-        $unansweredCount = $totalQuestions - $correctCount - $wrongCount;
+        $questions = $tryout->package
+            ->questions()
+            ->with(['category', 'answers'])
+            ->get();
+        $userAnswers = $tryout->userAnswers()->get()->keyBy('question_id');
 
-        // Calculate score (0-100)
-        $score = ($correctCount / $totalQuestions) * 100;
+        $twkCorrect = 0;
+        $tiuCorrect = 0;
+        $tkpScore = 0;
+        $correctCount = 0;
+        $wrongCount = 0;
+        $unansweredCount = 0;
+
+        foreach ($questions as $question) {
+            $userAnswer = $userAnswers->get($question->id);
+
+            if (!$userAnswer || !$userAnswer->selected_option) {
+                $unansweredCount++;
+                continue;
+            }
+
+            $selectedAnswer = $question->answers->firstWhere('option', $userAnswer->selected_option);
+            $sectionType = $this->resolveSectionType($question->category?->name);
+
+            if ($sectionType === 'TWK') {
+                $isCorrect = (bool) ($selectedAnswer?->is_correct);
+                if ($isCorrect) {
+                    $twkCorrect++;
+                    $correctCount++;
+                } else {
+                    $wrongCount++;
+                }
+            } elseif ($sectionType === 'TIU') {
+                $isCorrect = (bool) ($selectedAnswer?->is_correct);
+                if ($isCorrect) {
+                    $tiuCorrect++;
+                    $correctCount++;
+                } else {
+                    $wrongCount++;
+                }
+            } else {
+                $points = (int) ($selectedAnswer?->score_value ?? 0);
+                $points = min(5, max(0, $points));
+                $tkpScore += $points;
+
+                if ($points === 5) {
+                    $correctCount++;
+                } else {
+                    $wrongCount++;
+                }
+
+                $isCorrect = $points === 5;
+            }
+
+            $userAnswer->update([
+                'is_correct' => $isCorrect,
+            ]);
+        }
+
+        $twkScore = $twkCorrect * 5;
+        $tiuScore = $tiuCorrect * 5;
+        $totalScore = $twkScore + $tiuScore + $tkpScore;
 
         $tryout->update([
             'status' => 'completed',
@@ -117,7 +177,10 @@ class TryoutController extends Controller
             'correct_answers' => $correctCount,
             'wrong_answers' => $wrongCount,
             'unanswered' => $unansweredCount,
-            'score' => $score,
+            'twk_score' => $twkScore,
+            'tiu_score' => $tiuScore,
+            'tkp_score' => $tkpScore,
+            'score' => $totalScore,
         ]);
     }
 
@@ -129,7 +192,20 @@ class TryoutController extends Controller
             return redirect()->route('tryout.exam', $tryout);
         }
 
-        return view('user.tryout.results', compact('tryout'));
+        $packageTryouts = Tryout::with('user')
+            ->where('package_id', $tryout->package_id)
+            ->where('status', 'completed')
+            ->orderByDesc('score')
+            ->orderBy('finished_at')
+            ->orderBy('id')
+            ->get();
+
+        $rank = $packageTryouts->search(fn ($item) => $item->id === $tryout->id);
+        $rank = $rank === false ? null : $rank + 1;
+        $topRankings = $packageTryouts->take(10);
+        $participantsCount = $packageTryouts->count();
+
+        return view('user.tryout.results', compact('tryout', 'rank', 'topRankings', 'participantsCount'));
     }
 
     public function discussion(Tryout $tryout, Question $question)
@@ -139,5 +215,24 @@ class TryoutController extends Controller
         $userAnswer = $tryout->userAnswers()->where('question_id', $question->id)->first();
 
         return view('user.tryout.discussion', compact('tryout', 'question', 'userAnswer'));
+    }
+
+    private function resolveSectionType(?string $categoryName): string
+    {
+        $name = strtoupper((string) $categoryName);
+
+        if (str_contains($name, 'TWK')) {
+            return 'TWK';
+        }
+
+        if (str_contains($name, 'TIU')) {
+            return 'TIU';
+        }
+
+        if (str_contains($name, 'TKP')) {
+            return 'TKP';
+        }
+
+        return 'OTHER';
     }
 }

@@ -45,6 +45,14 @@ class CartController extends Controller
             return back()->with('error', 'Anda sudah membeli paket ini');
         }
 
+        if ((float) $package->price <= 0) {
+            $this->activateFreePackage($user, $package);
+            Cart::where('user_id', $user->id)->where('package_id', $package->id)->delete();
+
+            return redirect()->route('my-packages')
+                ->with('success', 'Paket gratis berhasil ditambahkan ke Paket Saya.');
+        }
+
         // Check if already in cart
         $existing = Cart::where('user_id', $user->id)
             ->where('package_id', $package->id)
@@ -80,6 +88,21 @@ class CartController extends Controller
 
         try {
             $totalAmount = $cartItems->sum('price');
+
+            if ((float) $totalAmount <= 0) {
+                DB::transaction(function () use ($user, $cartItems) {
+                    foreach ($cartItems as $cartItem) {
+                        $this->activateFreePackage($user, $cartItem->package);
+                        Cart::where('user_id', $user->id)->where('package_id', $cartItem->package_id)->delete();
+                    }
+                });
+
+                return redirect()->route('my-packages')->with(
+                    'success',
+                    'Semua paket gratis berhasil diaktifkan. Anda bisa langsung mulai tryout.'
+                );
+            }
+
             $orderId = 'ORD-' . date('YmdHis') . '-' . $user->id . '-' . Str::upper(Str::random(6));
 
             // Create payment records for each item
@@ -266,5 +289,34 @@ class CartController extends Controller
         Payment::where('midtrans_order_id', $orderId)
             ->where('status', 'pending')
             ->update(['status' => 'failed']);
+    }
+
+    private function activateFreePackage($user, Package $package): void
+    {
+        DB::transaction(function () use ($user, $package) {
+            $payment = Payment::create([
+                'user_id' => $user->id,
+                'package_id' => $package->id,
+                'invoice_number' => 'INV-FREE-' . date('YmdHis') . '-' . Str::upper(Str::random(6)),
+                'midtrans_order_id' => 'FREE-' . date('YmdHis') . '-' . $user->id . '-' . Str::upper(Str::random(4)),
+                'total_amount' => 0,
+                'payment_method' => 'bank_transfer',
+                'status' => 'completed',
+                'paid_at' => Carbon::now(),
+                'expired_at' => Carbon::now()->addDays(1),
+            ]);
+
+            $expiresAt = Carbon::now()->addDays(max(1, (int) $package->duration_days));
+
+            $user->userPackages()->updateOrCreate(
+                ['package_id' => $package->id],
+                [
+                    'payment_id' => $payment->id,
+                    'purchased_at' => Carbon::now(),
+                    'expires_at' => $expiresAt,
+                    'is_active' => true,
+                ]
+            );
+        });
     }
 }

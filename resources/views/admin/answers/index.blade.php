@@ -18,6 +18,7 @@
           <th class="px-6 py-4 text-left font-semibold">Soal</th>
           <th class="px-6 py-4 text-left font-semibold">Opsi</th>
           <th class="px-6 py-4 text-left font-semibold">Jawaban</th>
+          <th class="px-6 py-4 text-left font-semibold">Poin</th>
           <th class="px-6 py-4 text-left font-semibold">Benar?</th>
           <th class="px-6 py-4 text-left font-semibold">Aksi</th>
         </tr>
@@ -35,6 +36,7 @@
                 @endif
               </div>
             </td>
+            <td class="px-6 py-4 font-semibold">{{ $answer->score_value }}</td>
             <td class="px-6 py-4">
               <span
                 class="{{ $answer->is_correct ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }} rounded px-2 py-1 text-xs font-semibold">

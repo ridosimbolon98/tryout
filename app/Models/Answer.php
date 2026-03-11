@@ -13,10 +13,12 @@ class Answer extends Model
         'answer_text',
         'image_path',
         'is_correct',
+        'score_value',
     ];
 
     protected $casts = [
         'is_correct' => 'boolean',
+        'score_value' => 'integer',
     ];
 
     public function question(): BelongsTo

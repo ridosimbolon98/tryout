@@ -112,7 +112,21 @@
                 class="h-4 w-4 rounded text-green-600">
               <span class="font-semibold text-gray-900">Ini adalah jawaban yang benar</span>
             </label>
+            <p class="mt-2 text-xs text-gray-500">Untuk soal TKP, isi nilai poin 1-5. Sistem akan otomatis menandai nilai 5 sebagai paling benar.</p>
             @error('is_correct')
+              <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+            @enderror
+          </div>
+
+          <div class="mb-6">
+            <label for="score_value" class="mb-2 block text-sm font-semibold text-gray-900">
+              Nilai Poin (khusus TKP)
+            </label>
+            <input type="number" id="score_value" name="score_value" min="1" max="5"
+              value="{{ old('score_value', $answer->score_value ?: 1) }}"
+              class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="1 sampai 5">
+            @error('score_value')
               <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
             @enderror
           </div>
